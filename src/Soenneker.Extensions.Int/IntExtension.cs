@@ -31,14 +31,10 @@ public static class IntExtension
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string ToDisplay(this int value)
     {
-        // Enough for "-2,147,483,648"
-        Span<char> buf = stackalloc char[16];
+        if ((uint)value < 1000)
+            return value.ToString(CultureInfo.InvariantCulture);
 
-        if (value.TryFormat(buf, out int written, format: "N0", provider: CultureInfo.InvariantCulture))
-            return new string(buf[..written]);
-
-        // Fallback: allocate once via string.Format (should not happen for int)
-        return string.Format(CultureInfo.InvariantCulture, "{0:N0}", value);
+        return value.ToString("N0", CultureInfo.InvariantCulture);
     }
 
     /// <summary>Formats integers with thousands separators (comma), shorthand for "N0" invariant.</summary>
@@ -152,6 +148,9 @@ public static class IntExtension
         // Long arithmetic keeps int.MinValue, the upper bound, and the final addition representable.
         long proportionalDelta = (long)Math.Round(Math.Abs((long)value) * percent);
         long delta = Math.Max(minDelta, proportionalDelta);
+        if (delta == 0)
+            return value;
+
         long minimumOffset = Math.Max(-delta, int.MinValue - (long)value);
         long maximumOffset = Math.Min(delta, int.MaxValue - (long)value);
         long offset = System.Random.Shared.NextInt64(minimumOffset, maximumOffset + 1);
