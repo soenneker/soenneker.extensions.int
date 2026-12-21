@@ -118,4 +118,17 @@ public class IntExtensionTests : UnitTest
             await Assert.That(int.MaxValue.ApplyJitter(1.0, int.MaxValue)).IsGreaterThanOrEqualTo(0);
         }
     }
+
+    [Test]
+    public void Display_matches_invariant_grouping_at_digit_boundaries()
+    {
+        int[] values = [int.MinValue, int.MaxValue, 0, 999, 1_000, 9_999, 10_000, 99_999, 100_000, 999_999,
+                        1_000_000, 10_000_000, 100_000_000, 999_999_999, 1_000_000_000];
+        foreach (int value in values)
+        {
+            value.ToDisplay().Should().Be(value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
+            if (value > 0)
+                (-value).ToDisplay().Should().Be((-value).ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
 }

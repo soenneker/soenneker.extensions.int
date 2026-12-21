@@ -34,7 +34,27 @@ public static class IntExtension
         if (value is > -1000 and < 1000)
             return value.ToString(CultureInfo.InvariantCulture);
 
-        return value.ToString("N0", CultureInfo.InvariantCulture);
+        return FormatGrouped(value);
+    }
+
+    private static string FormatGrouped(int value)
+    {
+        // Int32.MinValue needs ten digits, three commas and a sign.
+        Span<char> buffer = stackalloc char[14];
+        value.TryFormat(buffer, out int length, provider: CultureInfo.InvariantCulture);
+        int digits = value < 0 ? length - 1 : length;
+        int groups = (digits - 1) / 3;
+        int end = length + groups;
+        int target = end;
+        for (int i = 0; i < groups; i++)
+        {
+            length -= 3;
+            target -= 3;
+            buffer.Slice(length, 3).CopyTo(buffer[target..]);
+            buffer[--target] = ',';
+        }
+
+        return new string(buffer[..end]);
     }
 
     /// <summary>Formats integers with thousands separators (comma), shorthand for "N0" invariant.</summary>
