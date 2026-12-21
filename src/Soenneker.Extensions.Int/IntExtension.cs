@@ -31,7 +31,7 @@ public static class IntExtension
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static string ToDisplay(this int value)
     {
-        if ((uint)value < 1000)
+        if (value is > -1000 and < 1000)
             return value.ToString(CultureInfo.InvariantCulture);
 
         return value.ToString("N0", CultureInfo.InvariantCulture);
@@ -93,7 +93,7 @@ public static class IntExtension
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTime ToDateTimeFromUnixTime(this int unixTime)
     {
-        return DateTime.UnixEpoch.AddSeconds(unixTime);
+        return DateTime.UnixEpoch.AddTicks(unixTime * TimeSpan.TicksPerSecond);
     }
 
     /// <summary>
@@ -104,7 +104,7 @@ public static class IntExtension
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset ToDateTimeOffsetFromUnixTime(this int unixTime)
     {
-        return DateTimeOffset.UnixEpoch.AddSeconds(unixTime);
+        return DateTimeOffset.UnixEpoch.AddTicks(unixTime * TimeSpan.TicksPerSecond);
     }
 
     /// <summary>
