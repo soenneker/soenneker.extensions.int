@@ -41,20 +41,31 @@ public static class IntExtension
     {
         // Int32.MinValue needs ten digits, three commas and a sign.
         Span<char> buffer = stackalloc char[14];
-        value.TryFormat(buffer, out int length, provider: CultureInfo.InvariantCulture);
-        int digits = value < 0 ? length - 1 : length;
-        int groups = (digits - 1) / 3;
-        int end = length + groups;
-        int target = end;
-        for (int i = 0; i < groups; i++)
+        uint whole = value < 0 ? unchecked((uint)-value) : (uint)value;
+        int pos = buffer.Length;
+        // Write each complete group with leading zeros, then the unpadded first group.
+        const string pairs = "0001020304050607080910111213141516171819202122232425262728293031323334353637383940414243444546474849" +
+                             "5051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899";
+        do
         {
-            length -= 3;
-            target -= 3;
-            buffer.Slice(length, 3).CopyTo(buffer[target..]);
-            buffer[--target] = ',';
-        }
+            uint group = whole % 1000;
+            whole /= 1000;
+            pos -= 2;
+            pairs.AsSpan((int)(group % 100) * 2, 2).CopyTo(buffer[pos..]);
+            buffer[--pos] = (char)('0' + group / 100);
+            buffer[--pos] = ',';
+        } while (whole >= 1000);
 
-        return new string(buffer[..end]);
+        uint first = whole;
+        buffer[--pos] = (char)('0' + first % 10);
+        if (first >= 10)
+            buffer[--pos] = (char)('0' + first / 10 % 10);
+        if (first >= 100)
+            buffer[--pos] = (char)('0' + first / 100);
+        if (value < 0)
+            buffer[--pos] = '-';
+
+        return new string(buffer[pos..]);
     }
 
     /// <summary>Formats integers with thousands separators (comma), shorthand for "N0" invariant.</summary>

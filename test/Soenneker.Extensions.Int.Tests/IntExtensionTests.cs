@@ -131,4 +131,12 @@ public class IntExtensionTests : UnitTest
                 (-value).ToDisplay().Should().Be((-value).ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
         }
     }
+
+    [Test]
+    public void Display_pads_interior_and_final_groups()
+    {
+        1000000001.ToDisplay().Should().Be("1,000,000,001");
+        (-1002003000).ToDisplay().Should().Be("-1,002,003,000");
+        int.MinValue.ToDisplay().Should().Be("-2,147,483,648");
+    }
 }
